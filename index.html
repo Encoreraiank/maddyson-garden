@@ -55,7 +55,7 @@
   #ui {
     position: fixed;
     left: 50%;
-    bottom: max(36px, calc(env(safe-area-inset-bottom) + 26px));
+    bottom: max(40px, calc(env(safe-area-inset-bottom) + 36px));
     transform: translateX(-50%);
     z-index: 4;
     display: flex;
@@ -213,16 +213,16 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-// ---------------------------------------------------------------- settings
+// ---------------------------------------------------------------- settings (faithful vibrant original look!)
 const isMobile = Math.min(innerWidth, innerHeight) < 768;
-const FLOWERS = isMobile ? 2600 : 3400;
-const MEADOW = isMobile ? 1600 : 2300;
+const FLOWERS = 3500;
+const MEADOW = 2500;
 const HEART_SIZE = 5;
-const BLINK_SPEED = 2.6;
-const BUTTERFLIES = isMobile ? 48 : 68;
-const FLOWER_COLOURS = ['#ff75a8', '#ffc478', '#c88cff', '#78aaff', '#ff99cc', '#fff0cf'];
-const RIM_COLOUR = '#fff6fa';
-const SPIRAL_TIME = 6.5;
+const BLINK_SPEED = 3.0;
+const BUTTERFLIES = 70;
+const FLOWER_COLOURS = ['#ff4f8b', '#ffb03a', '#b45cff', '#4f8bff', '#ff7ad9', '#fff2c4'];
+const RIM_COLOUR = '#ffffff';
+const SPIRAL_TIME = 7.0;
 
 // ---------------------------------------------------------------- scene & renderer
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -233,8 +233,8 @@ renderer.toneMappingExposure = 1.05;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x05040e);
-scene.fog = new THREE.FogExp2(0x05040e, 0.032);
+scene.background = new THREE.Color(0x02030a);
+scene.fog = new THREE.FogExp2(0x02030a, 0.035);
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 300);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -247,8 +247,8 @@ controls.maxDistance = 30.0;
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-// Gentle bloom so flowers twinkle softly without blowing out Maddyson's portrait
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.28, 0.35, 0.78));
+// Original vibrant fairy-light bloom
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.4, 0.75));
 composer.addPass(new OutputPass());
 
 // ground + stars + moon
@@ -266,9 +266,19 @@ scene.add(ground);
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfff4f8, size: 0.32, fog: false })));
 
-  const moon = new THREE.Mesh(new THREE.CircleGeometry(3.8, 48), new THREE.MeshBasicMaterial({ color: 0xfff5e4, fog: false }));
-  moon.position.set(28, 28, -90);
-  moon.lookAt(0, 0, 0);
+  const moonCanvas = document.createElement('canvas');
+  moonCanvas.width = moonCanvas.height = 256;
+  const mx = moonCanvas.getContext('2d');
+  const mg = mx.createRadialGradient(128, 128, 22, 128, 128, 126);
+  mg.addColorStop(0, 'rgba(255, 248, 232, 1)');
+  mg.addColorStop(0.28, 'rgba(255, 240, 210, 0.92)');
+  mg.addColorStop(0.45, 'rgba(255, 226, 185, 0.28)');
+  mg.addColorStop(1, 'rgba(255, 215, 175, 0)');
+  mx.fillStyle = mg;
+  mx.fillRect(0, 0, 256, 256);
+  const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(moonCanvas), transparent: true, fog: false }));
+  moon.position.set(28, 29, -86);
+  moon.scale.setScalar(26);
   scene.add(moon);
 }
 
@@ -445,7 +455,7 @@ function buildPicture(img, autoReset = true) {
     scene.remove(petals);
     petals.geometry.dispose();
   }
-  const cols = isMobile ? 96 : 122;
+  const cols = isMobile ? 130 : 175;
   const rows = Math.round(cols * (img.height / img.width));
   const c = document.createElement('canvas');
   c.width = cols;
@@ -455,23 +465,16 @@ function buildPicture(img, autoReset = true) {
   const px = x.getImageData(0, 0, cols, rows).data;
 
   const aspect = img.width / img.height;
-  const PIC_H = 5.4;
+  const PIC_H = 4.9;
   const PIC_W = PIC_H * aspect;
   picWidth = PIC_W;
-  picCenterY = 4.1;
+  picCenterY = 5.15;
 
   const p = [], from = [], cl = [], d = [];
   for (let row = 0; row < rows; row++) {
     for (let colIdx = 0; colIdx < cols; colIdx++) {
       const u = (colIdx + 0.5) / cols;
       const v = (row + 0.5) / rows;
-      // Soft oval portrait mask so edges blend organically into the starry sky
-      const dx = (u - 0.5) * 2.05;
-      const dy = (v - 0.48) * 2.05;
-      const rad = Math.sqrt(dx * dx + dy * dy);
-      if (rad > 1.02) continue;
-      if (rad > 0.78 && Math.random() > (1.02 - rad) / 0.24) continue;
-
       const i = (row * cols + colIdx) * 4;
       const r = px[i] / 255;
       const gr = px[i + 1] / 255;
@@ -479,14 +482,16 @@ function buildPicture(img, autoReset = true) {
       const luma = (r + gr + b) / 3;
       if (luma < 0.04) continue;
 
-      const jx = (Math.random() - 0.5) * (PIC_W / cols) * 0.4;
-      const jy = (Math.random() - 0.5) * (PIC_H / rows) * 0.4;
+      const jx = (Math.random() - 0.5) * (PIC_W / cols) * 0.22;
+      const jy = (Math.random() - 0.5) * (PIC_H / rows) * 0.22;
       p.push((u - 0.5) * PIC_W + jx, picCenterY + (0.5 - v) * PIC_H + jy, 0);
       from.push((Math.random() - 0.5) * HEART_SIZE * 2, 0.3, (Math.random() - 0.5) * HEART_SIZE * 2);
       cl.push(r, gr, b);
-      // Center face slightly crisper & brighter
-      const edgeFade = rad > 0.72 ? 1 - (rad - 0.72) * 1.4 : 1;
-      d.push((0.095 + luma * 0.03) * Math.max(0.65, edgeFade), Math.floor(Math.random() * 4), Math.random(), edgeFade);
+      // Softly feather only the outermost 5% border so the FULL photo stays intact & crisp
+      const edgeX = Math.min(u, 1 - u);
+      const edgeY = Math.min(v, 1 - v);
+      const edgeFade = Math.min(1, Math.min(edgeX, edgeY) * 20);
+      d.push(0.115 + luma * 0.03, Math.floor(Math.random() * 4), Math.random(), edgeFade);
     }
   }
 
@@ -557,7 +562,7 @@ let start = performance.now();
 
 function viewDistance() {
   const aspect = innerWidth / innerHeight;
-  const baseZ = Math.max(11.5, (picWidth * 0.72) / Math.max(0.5, aspect));
+  const baseZ = Math.max(12.8, (picWidth * 0.78) / Math.max(0.5, aspect));
   return aspect < 0.75 ? baseZ * 1.15 : baseZ;
 }
 
