@@ -99,21 +99,109 @@
     z-index: 3;
     pointer-events: none;
   }
+
+  #noteBtn {
+    background: rgba(168, 58, 108, 0.56);
+    border-color: rgba(255, 192, 224, 0.58);
+    color: #fff2f8;
+  }
+  #noteBtn:hover {
+    background: rgba(190, 70, 124, 0.78);
+    border-color: rgba(255, 215, 236, 0.85);
+  }
+
+  #modalBackdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 4, 16, 0.74);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  #modalBackdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #noteCard {
+    width: min(92vw, 430px);
+    background: linear-gradient(160deg, rgba(38, 18, 44, 0.95), rgba(18, 10, 28, 0.95));
+    border: 1px solid rgba(255, 196, 226, 0.42);
+    border-radius: 24px;
+    padding: 26px 24px 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), 0 0 42px rgba(255, 130, 185, 0.16);
+    text-align: center;
+    transform: translateY(14px) scale(0.96);
+    transition: transform 0.35s ease;
+  }
+  #modalBackdrop.open #noteCard {
+    transform: translateY(0) scale(1);
+  }
+  #noteCard .badge {
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #ffadd2;
+    margin-bottom: 8px;
+  }
+  #noteCard h2 {
+    margin: 0 0 14px;
+    font-family: Georgia, "Noto Serif", serif;
+    font-size: 1.45rem;
+    color: #ffeaf4;
+    font-weight: 600;
+  }
+  #noteCard p {
+    margin: 0 0 13px;
+    font-size: 0.94rem;
+    line-height: 1.62;
+    color: #faeef4;
+  }
+  #noteCard .es {
+    font-style: italic;
+    color: #ffd0e4;
+    font-size: 0.92rem;
+    background: rgba(255, 150, 200, 0.1);
+    border-left: 2px solid rgba(255, 178, 214, 0.65);
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: left;
+  }
+  #closeNote {
+    margin-top: 6px;
+    padding: 8px 24px;
+  }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three/examples/jsm/" } }</script>
 </head>
 <body>
 <div id="header">
   <h1>For you, Maddyson Rai</h1>
-  <p>Eres mi flor favorita · Te amo ♥</p>
+  <p>Eres la flor más hermosa del universo ♥</p>
 </div>
 
 <div id="ui">
   <button id="replay" type="button">🌸 Play again</button>
+  <button id="noteBtn" type="button">💌 Para ti, Maddyson Rai</button>
   <label>📷 Your photo<input id="photo" type="file" accept="image/*"></label>
 </div>
 
 <div id="credit">Delhi, India ♥ CDMX, México</div>
+
+<div id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+  <div id="noteCard">
+    <div class="badge">Delhi, India ♥ CDMX, México</div>
+    <h2 id="noteTitle">Para ti, mi vida</h2>
+    <p class="es">“Entre todas las flores más hermosas de este universo, yo tengo la más linda de todas… y eres tú, mi vida, Maddyson Rai. Eres la mujer más hermosa del mundo — ojalá algún día pudieras verte a través de mis ojos, porque para mí brillas más que cualquier estrella y cualquier jardín. Eres mía, mi amor, y te amo muchísimo. ♥”</p>
+    <button id="closeNote" type="button">Cerrar</button>
+  </div>
+</div>
 
 <script type="module">
 // Floating flower garden personalized for Maddyson Rai.
@@ -478,6 +566,11 @@ document.getElementById('replay').onclick = () => {
   controls.enabled = false;
   header.classList.remove('show');
 };
+
+const modalBackdrop = document.getElementById('modalBackdrop');
+document.getElementById('noteBtn').onclick = () => modalBackdrop.classList.add('open');
+document.getElementById('closeNote').onclick = () => modalBackdrop.classList.remove('open');
+modalBackdrop.onclick = (e) => { if (e.target === modalBackdrop) modalBackdrop.classList.remove('open'); };
 
 function cameraAt(t) {
   const k = Math.min(t / SPIRAL_TIME, 1);
