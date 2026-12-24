@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>For Maddyson Rai · Floating Flower Garden ♥</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #05040d;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #fff2f8;
+  }
+  canvas {
+    display: block;
+    touch-action: none;
+  }
+
+  #header {
+    position: fixed;
+    top: max(18px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    text-align: center;
+    z-index: 3;
+    pointer-events: none;
+    width: min(92vw, 560px);
+    opacity: 0;
+    transition: opacity 1.4s ease, transform 1.4s ease;
+  }
+  #header.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  #header h1 {
+    margin: 0;
+    font-family: Georgia, "Noto Serif", serif;
+    font-size: clamp(1.25rem, 4.7vw, 2.1rem);
+    font-weight: 600;
+    color: #ffe8f2;
+    text-shadow: 0 0 18px rgba(255, 165, 205, 0.55), 0 2px 10px rgba(0, 0, 0, 0.85);
+  }
+  #header p {
+    margin: 5px 0 0;
+    font-size: clamp(0.76rem, 2.7vw, 0.94rem);
+    color: #ffdce8;
+    letter-spacing: 0.04em;
+    opacity: 0.92;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+  }
+
+  #ui {
+    position: fixed;
+    left: 50%;
+    bottom: max(36px, calc(env(safe-area-inset-bottom) + 26px));
+    transform: translateX(-50%);
+    z-index: 4;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  button, label {
+    background: rgba(29, 15, 34, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #ffd8ec;
+    border: 1px solid rgba(255, 190, 222, 0.4);
+    border-radius: 999px;
+    padding: 9px 17px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+    white-space: nowrap;
+  }
+  button:hover, label:hover {
+    background: rgba(48, 24, 56, 0.88);
+    border-color: rgba(255, 210, 232, 0.75);
+  }
+  button:active, label:active {
+    transform: scale(0.95);
+  }
+  input { display: none; }
+
+  #credit {
+    position: fixed;
+    left: 50%;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    color: #f3dcea;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    opacity: 0.65;
+    white-space: nowrap;
+    z-index: 3;
+    pointer-events: none;
+  }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="header">
+  <h1>For you, Maddyson Rai</h1>
+  <p>Eres mi flor favorita · Te amo ♥</p>
+</div>
+
+<div id="ui">
+  <button id="replay" type="button">🌸 Play again</button>
+  <label>📷 Your photo<input id="photo" type="file" accept="image/*"></label>
+</div>
+
+<div id="credit">Delhi, India ♥ CDMX, México</div>
+
+<script type="module">
+// Floating flower garden personalized for Maddyson Rai.
+// Based on the starter creative-code project by @arpita_techai.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// ---------------------------------------------------------------- settings
+const isMobile = Math.min(innerWidth, innerHeight) < 768;
+const FLOWERS = isMobile ? 2600 : 3400;
+const MEADOW = isMobile ? 1600 : 2300;
+const HEART_SIZE = 5;
+const BLINK_SPEED = 2.6;
+const BUTTERFLIES = isMobile ? 48 : 68;
+const FLOWER_COLOURS = ['#ff75a8', '#ffc478', '#c88cff', '#78aaff', '#ff99cc', '#fff0cf'];
+const RIM_COLOUR = '#fff6fa';
+const SPIRAL_TIME = 6.5;
+
+// ---------------------------------------------------------------- scene & renderer
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.75 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05040e);
+scene.fog = new THREE.FogExp2(0x05040e, 0.032);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 300);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enabled = false;
+controls.enablePan = false;
+controls.minDistance = 2.5;
+controls.maxDistance = 30.0;
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+// Gentle bloom so flowers twinkle softly without blowing out Maddyson's portrait
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.28, 0.35, 0.78));
+composer.addPass(new OutputPass());
+
+// ground + stars + moon
+const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshBasicMaterial({ color: 0x050a08 }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+{
+  const p = [];
+  for (let i = 0; i < 2400; i++) {
+    const v = new THREE.Vector3().randomDirection().multiplyScalar(120);
+    v.y = Math.abs(v.y) + 5;
+    p.push(v.x, v.y, v.z);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfff4f8, size: 0.32, fog: false })));
+
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(3.8, 48), new THREE.MeshBasicMaterial({ color: 0xfff5e4, fog: false }));
+  moon.position.set(28, 28, -90);
+  moon.lookAt(0, 0, 0);
+  scene.add(moon);
+}
+
+// ---------------------------------------------------------------- canvas textures
+function flowerTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const x = c.getContext('2d');
+  const shapes = [[5, 0.42], [12, 0.2], [8, 0.3], [6, 0.38]];
+  shapes.forEach(([n, w], i) => {
+    const cx = (i % 2) * 128 + 64, cy = Math.floor(i / 2) * 128 + 64;
+    for (let k = 0; k < n; k++) {
+      x.save();
+      x.translate(cx, cy);
+      x.rotate((k / n) * Math.PI * 2);
+      const g = x.createLinearGradient(0, 0, 0, -56);
+      g.addColorStop(0, '#fff');
+      g.addColorStop(1, 'rgba(255,255,255,0.6)');
+      x.fillStyle = g;
+      x.beginPath();
+      x.ellipse(0, -30, 56 * w, 28, 0, 0, Math.PI * 2);
+      x.fill();
+      x.restore();
+    }
+    x.fillStyle = '#ffe08a';
+    x.beginPath();
+    x.arc(cx, cy, 9, 0, Math.PI * 2);
+    x.fill();
+  });
+  return new THREE.CanvasTexture(c);
+}
+
+function butterflyTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 4, 64, 64, 60);
+  g.addColorStop(0, '#fff');
+  g.addColorStop(1, 'rgba(255,255,255,0.32)');
+  x.fillStyle = g;
+  for (const s of [-1, 1]) {
+    x.beginPath();
+    x.ellipse(64 + s * 28, 46, 26, 30, s * 0.5, 0, Math.PI * 2);
+    x.fill();
+    x.beginPath();
+    x.ellipse(64 + s * 22, 86, 18, 22, -s * 0.4, 0, Math.PI * 2);
+    x.fill();
+  }
+  x.fillStyle = '#222';
+  x.fillRect(61, 36, 6, 60);
+  return new THREE.CanvasTexture(c);
+}
+
+// ---------------------------------------------------------------- heart garden
+const heart = (t) => [
+  16 * Math.sin(t) ** 3,
+  -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
+];
+const RIM = [];
+for (let i = 0; i < 200; i++) {
+  const [x, z] = heart((i / 200) * Math.PI * 2);
+  RIM.push([(x * HEART_SIZE) / 16, (z * HEART_SIZE) / 16]);
+}
+function inHeart(x, z) {
+  let inside = false;
+  for (let i = 0, j = RIM.length - 1; i < RIM.length; j = i++) {
+    const [xi, zi] = RIM[i], [xj, zj] = RIM[j];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+const pos = [], col = [], dat = [];
+function addFlower(x, y, z, colour, size, rim) {
+  const c = new THREE.Color(colour);
+  pos.push(x, y, z);
+  col.push(c.r, c.g, c.b);
+  dat.push(size, Math.floor(Math.random() * 4), Math.random(), rim);
+}
+for (let i = 0; i < 420; i++) {
+  const [hx, hz] = heart((i / 420) * Math.PI * 2);
+  const s = HEART_SIZE / 16;
+  addFlower(hx * s + (Math.random() - 0.5) * 0.2, 0.3, hz * s + (Math.random() - 0.5) * 0.2, RIM_COLOUR, 0.48, 1);
+}
+for (let n = 0; n < FLOWERS;) {
+  const x = (Math.random() - 0.5) * HEART_SIZE * 2.2;
+  const z = (Math.random() - 0.5) * HEART_SIZE * 2.2;
+  if (!inHeart(x, z)) continue;
+  n++;
+  addFlower(x, 0.15 + Math.random() * 0.3, z, FLOWER_COLOURS[n % FLOWER_COLOURS.length], 0.3 + Math.random() * 0.2, 0);
+}
+for (let n = 0; n < MEADOW;) {
+  const a = Math.random() * Math.PI * 2;
+  const r = HEART_SIZE * 1.3 + Math.random() * 20;
+  const x = Math.cos(a) * r, z = Math.sin(a) * r;
+  if (inHeart(x, z)) continue;
+  n++;
+  addFlower(x, 0.15 + Math.random() * 0.2, z, FLOWER_COLOURS[n % FLOWER_COLOURS.length], 0.3 + Math.random() * 0.15, -1);
+}
+
+const U = {
+  uTime: { value: 0 },
+  uTex: { value: flowerTexture() },
+  uScale: { value: innerHeight * 1.2 * renderer.getPixelRatio() }
+};
+const fg = new THREE.BufferGeometry();
+fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+fg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+fg.setAttribute('aDat', new THREE.Float32BufferAttribute(dat, 4));
+scene.add(new THREE.Points(fg, new THREE.ShaderMaterial({
+  uniforms: U,
+  vertexColors: true,
+  transparent: true,
+  depthWrite: false,
+  vertexShader: `
+    attribute vec4 aDat;
+    uniform float uTime, uScale;
+    varying vec3 vCol;
+    varying vec2 vCell;
+    varying float vB;
+    float hash(float n){ return fract(sin(n)*43758.5453); }
+    void main(){
+      vec4 mv = modelViewMatrix * vec4(position, 1.);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = min(aDat.x * uScale / -mv.z, 70.);
+      float slot = floor(uTime * ${BLINK_SPEED.toFixed(1)} * (0.7 + aDat.z) + aDat.z * 50.);
+      float on = step(0.42, hash(slot * 13.1 + aDat.z * 91.7));
+      float rim = step(0.5, aDat.w);
+      vB = mix(0.08 + 0.82 * on, 0.9 + 0.12 * sin(uTime * 2.8 + aDat.z * 20.), rim) * (aDat.w < -0.5 ? 0.55 : 1.);
+      vCol = color;
+      vCell = vec2(mod(aDat.y, 2.), floor(aDat.y / 2.));
+    }`,
+  fragmentShader: `
+    uniform sampler2D uTex;
+    varying vec3 vCol;
+    varying vec2 vCell;
+    varying float vB;
+    void main(){
+      vec2 uv = (vCell + vec2(gl_PointCoord.x, 1. - gl_PointCoord.y)) / 2.;
+      vec4 t = texture2D(uTex, uv);
+      if (t.a < 0.05) discard;
+      gl_FragColor = vec4(vCol * t.rgb * vB, t.a);
+    }`,
+})));
+
+// ---------------------------------------------------------------- butterflies
+const bf = [];
+const bTex = butterflyTexture();
+for (let i = 0; i < BUTTERFLIES; i++) {
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: bTex,
+    color: FLOWER_COLOURS[i % FLOWER_COLOURS.length],
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  }));
+  m.userData = {
+    r: 1 + Math.random() * HEART_SIZE,
+    a: Math.random() * 6.28,
+    h: 1.3 + Math.random() * 1.4,
+    sp: 0.2 + Math.random() * 0.36,
+    f: 12 + Math.random() * 8
+  };
+  scene.add(m);
+  bf.push(m);
+}
+
+// ---------------------------------------------------------------- crisp petal portrait builder
+let petals = null;
+let picWidth = 6;
+let picCenterY = 4;
+
+function buildPicture(img, autoReset = true) {
+  if (petals) {
+    scene.remove(petals);
+    petals.geometry.dispose();
+  }
+  const cols = isMobile ? 96 : 122;
+  const rows = Math.round(cols * (img.height / img.width));
+  const c = document.createElement('canvas');
+  c.width = cols;
+  c.height = rows;
+  const x = c.getContext('2d');
+  x.drawImage(img, 0, 0, cols, rows);
+  const px = x.getImageData(0, 0, cols, rows).data;
+
+  const aspect = img.width / img.height;
+  const PIC_H = 5.4;
+  const PIC_W = PIC_H * aspect;
+  picWidth = PIC_W;
+  picCenterY = 4.1;
+
+  const p = [], from = [], cl = [], d = [];
+  for (let row = 0; row < rows; row++) {
+    for (let colIdx = 0; colIdx < cols; colIdx++) {
+      const u = (colIdx + 0.5) / cols;
+      const v = (row + 0.5) / rows;
+      // Soft oval portrait mask so edges blend organically into the starry sky
+      const dx = (u - 0.5) * 2.05;
+      const dy = (v - 0.48) * 2.05;
+      const rad = Math.sqrt(dx * dx + dy * dy);
+      if (rad > 1.02) continue;
+      if (rad > 0.78 && Math.random() > (1.02 - rad) / 0.24) continue;
+
+      const i = (row * cols + colIdx) * 4;
+      const r = px[i] / 255;
+      const gr = px[i + 1] / 255;
+      const b = px[i + 2] / 255;
+      const luma = (r + gr + b) / 3;
+      if (luma < 0.04) continue;
+
+      const jx = (Math.random() - 0.5) * (PIC_W / cols) * 0.4;
+      const jy = (Math.random() - 0.5) * (PIC_H / rows) * 0.4;
+      p.push((u - 0.5) * PIC_W + jx, picCenterY + (0.5 - v) * PIC_H + jy, 0);
+      from.push((Math.random() - 0.5) * HEART_SIZE * 2, 0.3, (Math.random() - 0.5) * HEART_SIZE * 2);
+      cl.push(r, gr, b);
+      // Center face slightly crisper & brighter
+      const edgeFade = rad > 0.72 ? 1 - (rad - 0.72) * 1.4 : 1;
+      d.push((0.095 + luma * 0.03) * Math.max(0.65, edgeFade), Math.floor(Math.random() * 4), Math.random(), edgeFade);
+    }
+  }
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.setAttribute('aFrom', new THREE.Float32BufferAttribute(from, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3));
+  g.setAttribute('aDat', new THREE.Float32BufferAttribute(d, 4));
+  petals = new THREE.Points(g, new THREE.ShaderMaterial({
+    uniforms: { ...U, uGo: { value: 0 } },
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
+      attribute vec3 aFrom;
+      attribute vec4 aDat;
+      uniform float uTime, uScale, uGo;
+      varying vec3 vCol;
+      varying vec2 vCell;
+      varying float vFade;
+      void main(){
+        float w = smoothstep(aDat.z * 0.45, aDat.z * 0.45 + 0.55, uGo);
+        vec3 P = mix(aFrom + vec3(0., w * 4., 0.), position, w * w);
+        P.z += sin(position.x * 1.05 - uTime * 1.6) * 0.14 * w;
+        vec4 mv = modelViewMatrix * vec4(P, 1.);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = min(aDat.x * uScale / -mv.z, 36.);
+        vCol = color;
+        vCell = vec2(mod(aDat.y, 2.), floor(aDat.y / 2.));
+        vFade = clamp(aDat.w, 0.25, 1.0);
+      }`,
+    fragmentShader: `
+      uniform sampler2D uTex;
+      varying vec3 vCol;
+      varying vec2 vCell;
+      varying float vFade;
+      void main(){
+        vec4 t = texture2D(uTex, (vCell + vec2(gl_PointCoord.x, 1. - gl_PointCoord.y)) / 2.);
+        if (t.a < 0.08) discard;
+        gl_FragColor = vec4(vCol * t.rgb * 0.92, t.a * vFade);
+      }`,
+  }));
+  scene.add(petals);
+  if (autoReset) {
+    start = performance.now();
+    controls.enabled = false;
+    header.classList.remove('show');
+  }
+}
+
+// Auto-load Maddyson's portrait so the garden transforms into her automatically!
+const defaultImg = new Image();
+defaultImg.crossOrigin = 'anonymous';
+defaultImg.onload = () => buildPicture(defaultImg, false);
+defaultImg.src = './maddyson.jpg';
+
+document.getElementById('photo').onchange = (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => buildPicture(img, true);
+  img.src = URL.createObjectURL(f);
+};
+
+// ---------------------------------------------------------------- camera spiral + responsive framing
+const header = document.getElementById('header');
+let start = performance.now();
+
+function viewDistance() {
+  const aspect = innerWidth / innerHeight;
+  const baseZ = Math.max(11.5, (picWidth * 0.72) / Math.max(0.5, aspect));
+  return aspect < 0.75 ? baseZ * 1.15 : baseZ;
+}
+
+document.getElementById('replay').onclick = () => {
+  start = performance.now();
+  controls.enabled = false;
+  header.classList.remove('show');
+};
+
+function cameraAt(t) {
+  const k = Math.min(t / SPIRAL_TIME, 1);
+  const e = 1 - (1 - k) ** 2.2;
+  const a = -Math.PI * 2 * (1 - e);
+  const r = 1 + 9 * e;
+  const h = 1.2 + 34 * (1 - e) ** 1.5;
+  camera.position.set(Math.sin(a) * r, h, Math.cos(a) * r);
+  camera.lookAt(0, 0.4 * e, 0);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
+  U.uScale.value = innerHeight * 1.2 * renderer.getPixelRatio();
+});
+
+renderer.setAnimationLoop(() => {
+  const t = (performance.now() - start) / 1000;
+  const T = performance.now() / 1000;
+  U.uTime.value = T;
+  const END = SPIRAL_TIME + (petals ? 3.2 : 0);
+  const vz = viewDistance();
+
+  if (t < SPIRAL_TIME) {
+    cameraAt(t);
+  } else if (t < END) {
+    cameraAt(SPIRAL_TIME);
+    const k = (t - SPIRAL_TIME) / 3.2;
+    const e = k * k * (3 - 2 * k);
+    camera.position.lerp(new THREE.Vector3(0, picCenterY + 0.1, vz), e);
+    camera.lookAt(0, 0.4 + (picCenterY - 0.4) * e, 0);
+    if (k > 0.5) header.classList.add('show');
+  } else if (!controls.enabled) {
+    if (petals) {
+      camera.position.set(0, picCenterY + 0.1, vz);
+      controls.target.set(0, picCenterY, 0);
+    } else {
+      controls.target.set(0, 0.4, 0);
+    }
+    header.classList.add('show');
+    controls.enabled = true;
+  }
+
+  if (petals) petals.material.uniforms.uGo.value = Math.max(0, (t - SPIRAL_TIME) / 3.2);
+
+  for (const b of bf) {
+    const u = b.userData;
+    const a = u.a + T * u.sp;
+    b.position.set(Math.cos(a) * u.r, u.h + Math.sin(T * 1.3 + u.a) * 0.2, Math.sin(a) * u.r);
+    const flap = 0.35 + 0.65 * Math.abs(Math.sin(T * u.f));
+    b.scale.set(0.35 * flap, 0.3, 1);
+  }
+
+  controls.update();
+  composer.render();
+});
+</script>
+</body>
+</html>
