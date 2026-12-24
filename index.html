@@ -9,7 +9,7 @@
   html, body {
     margin: 0;
     height: 100%;
-    background: #05040d;
+    background: radial-gradient(ellipse at 50% 42%, #13112d 0%, #070718 55%, #02030a 100%);
     overflow: hidden;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color: #fff2f8;
@@ -29,7 +29,7 @@
     pointer-events: none;
     width: min(92vw, 560px);
     opacity: 0;
-    transition: opacity 1.4s ease, transform 1.4s ease;
+    transition: opacity 1.5s ease, transform 1.5s ease;
   }
   #header.show {
     opacity: 1;
@@ -38,24 +38,26 @@
   #header h1 {
     margin: 0;
     font-family: Georgia, "Noto Serif", serif;
-    font-size: clamp(1.25rem, 4.7vw, 2.1rem);
+    font-size: clamp(1.22rem, 4.6vw, 2.05rem);
     font-weight: 600;
-    color: #ffe8f2;
-    text-shadow: 0 0 18px rgba(255, 165, 205, 0.55), 0 2px 10px rgba(0, 0, 0, 0.85);
+    color: #ffe8f3;
+    text-shadow: 0 0 20px rgba(255, 110, 180, 0.55), 0 2px 10px rgba(0, 0, 0, 0.9);
   }
   #header p {
     margin: 5px 0 0;
-    font-size: clamp(0.76rem, 2.7vw, 0.94rem);
-    color: #ffdce8;
-    letter-spacing: 0.04em;
+    font-style: italic;
+    font-family: Georgia, "Noto Serif", serif;
+    font-size: clamp(0.8rem, 2.9vw, 0.98rem);
+    color: #ffd6e9;
+    letter-spacing: 0.03em;
     opacity: 0.92;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+    text-shadow: 0 0 12px rgba(255, 130, 195, 0.45), 0 1px 8px rgba(0, 0, 0, 0.9);
   }
 
   #ui {
     position: fixed;
     left: 50%;
-    bottom: max(40px, calc(env(safe-area-inset-bottom) + 36px));
+    bottom: max(40px, calc(env(safe-area-inset-bottom) + 34px));
     transform: translateX(-50%);
     z-index: 4;
     display: flex;
@@ -63,23 +65,23 @@
     justify-content: center;
   }
   button, label {
-    background: rgba(29, 15, 34, 0.72);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(24, 12, 34, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     color: #ffd8ec;
-    border: 1px solid rgba(255, 190, 222, 0.4);
+    border: 1px solid rgba(255, 165, 215, 0.42);
     border-radius: 999px;
-    padding: 9px 17px;
+    padding: 9px 16px;
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48);
     transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
     white-space: nowrap;
   }
   button:hover, label:hover {
-    background: rgba(48, 24, 56, 0.88);
-    border-color: rgba(255, 210, 232, 0.75);
+    background: rgba(46, 20, 58, 0.88);
+    border-color: rgba(255, 195, 230, 0.78);
   }
   button:active, label:active {
     transform: scale(0.95);
@@ -94,26 +96,27 @@
     color: #f3dcea;
     font-size: 11px;
     letter-spacing: 0.08em;
-    opacity: 0.65;
+    opacity: 0.72;
     white-space: nowrap;
     z-index: 3;
     pointer-events: none;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
   }
 
   #noteBtn {
-    background: rgba(168, 58, 108, 0.56);
-    border-color: rgba(255, 192, 224, 0.58);
+    background: rgba(176, 46, 108, 0.62);
+    border-color: rgba(255, 180, 222, 0.62);
     color: #fff2f8;
   }
   #noteBtn:hover {
-    background: rgba(190, 70, 124, 0.78);
-    border-color: rgba(255, 215, 236, 0.85);
+    background: rgba(198, 58, 124, 0.82);
+    border-color: rgba(255, 210, 236, 0.9);
   }
 
   #modalBackdrop {
     position: fixed;
     inset: 0;
-    background: rgba(8, 4, 16, 0.74);
+    background: rgba(6, 3, 14, 0.76);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     display: flex;
@@ -131,11 +134,11 @@
   }
   #noteCard {
     width: min(92vw, 430px);
-    background: linear-gradient(160deg, rgba(38, 18, 44, 0.95), rgba(18, 10, 28, 0.95));
-    border: 1px solid rgba(255, 196, 226, 0.42);
+    background: linear-gradient(160deg, rgba(36, 15, 44, 0.96), rgba(14, 8, 28, 0.96));
+    border: 1px solid rgba(255, 180, 222, 0.45);
     border-radius: 24px;
     padding: 26px 24px 22px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), 0 0 42px rgba(255, 130, 185, 0.16);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 44px rgba(255, 105, 180, 0.2);
     text-align: center;
     transform: translateY(14px) scale(0.96);
     transition: transform 0.35s ease;
@@ -147,31 +150,27 @@
     font-size: 10.5px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: #ffadd2;
+    color: #ffa8d2;
     margin-bottom: 8px;
   }
   #noteCard h2 {
     margin: 0 0 14px;
     font-family: Georgia, "Noto Serif", serif;
-    font-size: 1.45rem;
+    font-size: 1.48rem;
     color: #ffeaf4;
     font-weight: 600;
   }
-  #noteCard p {
-    margin: 0 0 13px;
-    font-size: 0.94rem;
-    line-height: 1.62;
-    color: #faeef4;
-  }
   #noteCard .es {
     font-style: italic;
-    color: #ffd0e4;
-    font-size: 0.92rem;
-    background: rgba(255, 150, 200, 0.1);
-    border-left: 2px solid rgba(255, 178, 214, 0.65);
-    border-radius: 8px;
-    padding: 10px 12px;
+    color: #ffd6ea;
+    font-size: 0.94rem;
+    line-height: 1.65;
+    background: rgba(255, 120, 188, 0.12);
+    border-left: 2px solid rgba(255, 158, 208, 0.75);
+    border-radius: 10px;
+    padding: 12px 14px;
     text-align: left;
+    margin: 0 0 12px;
   }
   #closeNote {
     margin-top: 6px;
@@ -183,7 +182,7 @@
 <body>
 <div id="header">
   <h1>For you, Maddyson Rai</h1>
-  <p>Eres la flor más hermosa del universo ♥</p>
+  <p>every flower led me to you ♥</p>
 </div>
 
 <div id="ui">
@@ -204,8 +203,8 @@
 </div>
 
 <script type="module">
-// Floating flower garden personalized for Maddyson Rai.
-// Based on the starter creative-code project by @arpita_techai.
+// High-quality painterly floral-petal floating portrait inspired by the reference reel.
+// Customized for Maddyson Rai. Based on starter code by @arpita_techai.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -213,81 +212,80 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-// ---------------------------------------------------------------- settings (faithful vibrant original look!)
+// ---------------------------------------------------------------- settings
 const isMobile = Math.min(innerWidth, innerHeight) < 768;
-const FLOWERS = 3500;
-const MEADOW = 2500;
-const HEART_SIZE = 5;
+const FLOWERS = isMobile ? 3200 : 4200;
+const MEADOW = isMobile ? 2000 : 2800;
+const HEART_SIZE = 5.2;
 const BLINK_SPEED = 3.0;
-const BUTTERFLIES = 70;
-const FLOWER_COLOURS = ['#ff4f8b', '#ffb03a', '#b45cff', '#4f8bff', '#ff7ad9', '#fff2c4'];
+const BUTTERFLIES = isMobile ? 75 : 110;
+const FLOWER_COLOURS = ['#ff4f93', '#ffb347', '#b85cff', '#4f90ff', '#ff70cc', '#ffe99e'];
 const RIM_COLOUR = '#ffffff';
-const SPIRAL_TIME = 7.0;
+const SPIRAL_TIME = 6.2;
 
 // ---------------------------------------------------------------- scene & renderer
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.75 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.08;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x02030a);
-scene.fog = new THREE.FogExp2(0x02030a, 0.035);
+scene.background = new THREE.Color(0x050615);
+scene.fog = new THREE.FogExp2(0x060718, 0.028);
 
-const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 300);
+const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.05, 300);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.enabled = false;
 controls.enablePan = false;
-controls.minDistance = 2.5;
-controls.maxDistance = 30.0;
+controls.minDistance = 2.8;
+controls.maxDistance = 28.0;
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-// Original vibrant fairy-light bloom
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.4, 0.75));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.48, 0.45, 0.68));
 composer.addPass(new OutputPass());
 
-// ground + stars + moon
-const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshBasicMaterial({ color: 0x050a08 }));
+// ground + dense twinkling starfield + glowing moon
+const ground = new THREE.Mesh(new THREE.CircleGeometry(65, 64), new THREE.MeshBasicMaterial({ color: 0x040710 }));
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 {
   const p = [];
-  for (let i = 0; i < 2400; i++) {
+  for (let i = 0; i < 3600; i++) {
     const v = new THREE.Vector3().randomDirection().multiplyScalar(120);
-    v.y = Math.abs(v.y) + 5;
+    v.y = Math.abs(v.y) + 4;
     p.push(v.x, v.y, v.z);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfff4f8, size: 0.32, fog: false })));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.34, fog: false, transparent: true, opacity: 0.9 })));
 
   const moonCanvas = document.createElement('canvas');
   moonCanvas.width = moonCanvas.height = 256;
   const mx = moonCanvas.getContext('2d');
-  const mg = mx.createRadialGradient(128, 128, 22, 128, 128, 126);
-  mg.addColorStop(0, 'rgba(255, 248, 232, 1)');
-  mg.addColorStop(0.28, 'rgba(255, 240, 210, 0.92)');
-  mg.addColorStop(0.45, 'rgba(255, 226, 185, 0.28)');
-  mg.addColorStop(1, 'rgba(255, 215, 175, 0)');
+  const mg = mx.createRadialGradient(128, 128, 18, 128, 128, 126);
+  mg.addColorStop(0, 'rgba(255, 250, 236, 1)');
+  mg.addColorStop(0.24, 'rgba(255, 240, 212, 0.9)');
+  mg.addColorStop(0.45, 'rgba(255, 215, 225, 0.25)');
+  mg.addColorStop(1, 'rgba(180, 170, 255, 0)');
   mx.fillStyle = mg;
   mx.fillRect(0, 0, 256, 256);
   const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(moonCanvas), transparent: true, fog: false }));
-  moon.position.set(28, 29, -86);
+  moon.position.set(28, 30, -86);
   moon.scale.setScalar(26);
   scene.add(moon);
 }
 
-// ---------------------------------------------------------------- canvas textures
+// ---------------------------------------------------------------- lush multi-petal canvas textures
 function flowerTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const x = c.getContext('2d');
-  const shapes = [[5, 0.42], [12, 0.2], [8, 0.3], [6, 0.38]];
+  const shapes = [[5, 0.44], [8, 0.32], [6, 0.40], [10, 0.24]];
   shapes.forEach(([n, w], i) => {
     const cx = (i % 2) * 128 + 64, cy = Math.floor(i / 2) * 128 + 64;
     for (let k = 0; k < n; k++) {
@@ -295,17 +293,51 @@ function flowerTexture() {
       x.translate(cx, cy);
       x.rotate((k / n) * Math.PI * 2);
       const g = x.createLinearGradient(0, 0, 0, -56);
-      g.addColorStop(0, '#fff');
-      g.addColorStop(1, 'rgba(255,255,255,0.6)');
+      g.addColorStop(0, 'rgba(255,255,255,0.95)');
+      g.addColorStop(0.65, 'rgba(255,255,255,0.85)');
+      g.addColorStop(1, 'rgba(255,255,255,0.2)');
       x.fillStyle = g;
       x.beginPath();
-      x.ellipse(0, -30, 56 * w, 28, 0, 0, Math.PI * 2);
+      x.ellipse(0, -28, 54 * w, 29, 0, 0, Math.PI * 2);
       x.fill();
       x.restore();
     }
-    x.fillStyle = '#ffe08a';
+    x.fillStyle = '#ffe588';
     x.beginPath();
-    x.arc(cx, cy, 9, 0, Math.PI * 2);
+    x.arc(cx, cy, 10, 0, Math.PI * 2);
+    x.fill();
+  });
+  return new THREE.CanvasTexture(c);
+}
+
+function petalClusterTexture() {
+  // Painterly glowing petals (no hard black center dot so her portrait blends like silk!)
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const x = c.getContext('2d');
+  const configs = [[5, 0.48], [6, 0.42], [4, 0.56], [7, 0.38]];
+  configs.forEach(([n, w], i) => {
+    const cx = (i % 2) * 128 + 64, cy = Math.floor(i / 2) * 128 + 64;
+    for (let k = 0; k < n; k++) {
+      x.save();
+      x.translate(cx, cy);
+      x.rotate((k / n) * Math.PI * 2 + i * 0.35);
+      const g = x.createRadialGradient(0, -22, 4, 0, -26, 36);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.7, 'rgba(255,244,248,0.85)');
+      g.addColorStop(1, 'rgba(255,230,242,0)');
+      x.fillStyle = g;
+      x.beginPath();
+      x.ellipse(0, -24, 52 * w, 30, 0, 0, Math.PI * 2);
+      x.fill();
+      x.restore();
+    }
+    const core = x.createRadialGradient(cx, cy, 0, cx, cy, 20);
+    core.addColorStop(0, 'rgba(255,250,235,1)');
+    core.addColorStop(1, 'rgba(255,230,210,0)');
+    x.fillStyle = core;
+    x.beginPath();
+    x.arc(cx, cy, 20, 0, Math.PI * 2);
     x.fill();
   });
   return new THREE.CanvasTexture(c);
@@ -315,24 +347,25 @@ function butterflyTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const x = c.getContext('2d');
-  const g = x.createRadialGradient(64, 64, 4, 64, 64, 60);
-  g.addColorStop(0, '#fff');
-  g.addColorStop(1, 'rgba(255,255,255,0.32)');
+  const g = x.createRadialGradient(64, 64, 4, 64, 64, 62);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.55, 'rgba(255,235,250,0.85)');
+  g.addColorStop(1, 'rgba(255,210,240,0.12)');
   x.fillStyle = g;
   for (const s of [-1, 1]) {
     x.beginPath();
-    x.ellipse(64 + s * 28, 46, 26, 30, s * 0.5, 0, Math.PI * 2);
+    x.ellipse(64 + s * 29, 44, 28, 32, s * 0.55, 0, Math.PI * 2);
     x.fill();
     x.beginPath();
-    x.ellipse(64 + s * 22, 86, 18, 22, -s * 0.4, 0, Math.PI * 2);
+    x.ellipse(64 + s * 22, 86, 18, 23, -s * 0.42, 0, Math.PI * 2);
     x.fill();
   }
-  x.fillStyle = '#222';
-  x.fillRect(61, 36, 6, 60);
+  x.fillStyle = 'rgba(255,255,255,0.9)';
+  x.fillRect(62, 34, 4, 58);
   return new THREE.CanvasTexture(c);
 }
 
-// ---------------------------------------------------------------- heart garden
+// ---------------------------------------------------------------- glowing heart-shaped flower garden
 const heart = (t) => [
   16 * Math.sin(t) ** 3,
   -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
@@ -358,30 +391,31 @@ function addFlower(x, y, z, colour, size, rim) {
   col.push(c.r, c.g, c.b);
   dat.push(size, Math.floor(Math.random() * 4), Math.random(), rim);
 }
-for (let i = 0; i < 420; i++) {
-  const [hx, hz] = heart((i / 420) * Math.PI * 2);
+for (let i = 0; i < 460; i++) {
+  const [hx, hz] = heart((i / 460) * Math.PI * 2);
   const s = HEART_SIZE / 16;
-  addFlower(hx * s + (Math.random() - 0.5) * 0.2, 0.3, hz * s + (Math.random() - 0.5) * 0.2, RIM_COLOUR, 0.48, 1);
+  addFlower(hx * s + (Math.random() - 0.5) * 0.22, 0.32, hz * s + (Math.random() - 0.5) * 0.22, RIM_COLOUR, 0.52, 1);
 }
 for (let n = 0; n < FLOWERS;) {
   const x = (Math.random() - 0.5) * HEART_SIZE * 2.2;
   const z = (Math.random() - 0.5) * HEART_SIZE * 2.2;
   if (!inHeart(x, z)) continue;
   n++;
-  addFlower(x, 0.15 + Math.random() * 0.3, z, FLOWER_COLOURS[n % FLOWER_COLOURS.length], 0.3 + Math.random() * 0.2, 0);
+  addFlower(x, 0.14 + Math.random() * 0.32, z, FLOWER_COLOURS[n % FLOWER_COLOURS.length], 0.32 + Math.random() * 0.22, 0);
 }
 for (let n = 0; n < MEADOW;) {
   const a = Math.random() * Math.PI * 2;
-  const r = HEART_SIZE * 1.3 + Math.random() * 20;
+  const r = HEART_SIZE * 1.28 + Math.random() * 20;
   const x = Math.cos(a) * r, z = Math.sin(a) * r;
   if (inHeart(x, z)) continue;
   n++;
-  addFlower(x, 0.15 + Math.random() * 0.2, z, FLOWER_COLOURS[n % FLOWER_COLOURS.length], 0.3 + Math.random() * 0.15, -1);
+  addFlower(x, 0.14 + Math.random() * 0.22, z, FLOWER_COLOURS[n % FLOWER_COLOURS.length], 0.3 + Math.random() * 0.16, -1);
 }
 
 const U = {
   uTime: { value: 0 },
   uTex: { value: flowerTexture() },
+  uPetalTex: { value: petalClusterTexture() },
   uScale: { value: innerHeight * 1.2 * renderer.getPixelRatio() }
 };
 const fg = new THREE.BufferGeometry();
@@ -403,11 +437,11 @@ scene.add(new THREE.Points(fg, new THREE.ShaderMaterial({
     void main(){
       vec4 mv = modelViewMatrix * vec4(position, 1.);
       gl_Position = projectionMatrix * mv;
-      gl_PointSize = min(aDat.x * uScale / -mv.z, 70.);
+      gl_PointSize = min(aDat.x * uScale / -mv.z, 72.);
       float slot = floor(uTime * ${BLINK_SPEED.toFixed(1)} * (0.7 + aDat.z) + aDat.z * 50.);
-      float on = step(0.42, hash(slot * 13.1 + aDat.z * 91.7));
+      float on = step(0.4, hash(slot * 13.1 + aDat.z * 91.7));
       float rim = step(0.5, aDat.w);
-      vB = mix(0.08 + 0.82 * on, 0.9 + 0.12 * sin(uTime * 2.8 + aDat.z * 20.), rim) * (aDat.w < -0.5 ? 0.55 : 1.);
+      vB = mix(0.12 + 0.88 * on, 0.95 + 0.15 * sin(uTime * 2.8 + aDat.z * 20.), rim) * (aDat.w < -0.5 ? 0.55 : 1.);
       vCol = color;
       vCell = vec2(mod(aDat.y, 2.), floor(aDat.y / 2.));
     }`,
@@ -424,75 +458,139 @@ scene.add(new THREE.Points(fg, new THREE.ShaderMaterial({
     }`,
 })));
 
-// ---------------------------------------------------------------- butterflies
+// ---------------------------------------------------------------- butterflies swirling around garden AND floating portrait!
 const bf = [];
 const bTex = butterflyTexture();
+const BF_COLS = ['#ff55a3', '#ff82c4', '#ffd080', '#70c8ff', '#cf7dff', '#fff4f8'];
 for (let i = 0; i < BUTTERFLIES; i++) {
+  const high = i > BUTTERFLIES * 0.55; // upper swarm frames her portrait like the reel!
   const m = new THREE.Sprite(new THREE.SpriteMaterial({
     map: bTex,
-    color: FLOWER_COLOURS[i % FLOWER_COLOURS.length],
+    color: BF_COLS[i % BF_COLS.length],
     blending: THREE.AdditiveBlending,
-    depthWrite: false
+    depthWrite: false,
+    transparent: true,
+    opacity: high ? 0.92 : 0.85
   }));
   m.userData = {
-    r: 1 + Math.random() * HEART_SIZE,
+    high,
+    r: high ? 2.4 + Math.random() * 2.6 : 1.0 + Math.random() * HEART_SIZE,
     a: Math.random() * 6.28,
-    h: 1.3 + Math.random() * 1.4,
-    sp: 0.2 + Math.random() * 0.36,
-    f: 12 + Math.random() * 8
+    h: high ? 2.6 + Math.random() * 5.2 : 1.2 + Math.random() * 1.6,
+    sp: (high ? 0.16 : 0.22) + Math.random() * 0.28,
+    f: 11 + Math.random() * 8,
+    sz: high ? 0.34 + Math.random() * 0.22 : 0.32 + Math.random() * 0.14
   };
   scene.add(m);
   bf.push(m);
 }
 
-// ---------------------------------------------------------------- crisp petal portrait builder
+// ---------------------------------------------------------------- painterly impressionist floral portrait builder
 let petals = null;
-let picWidth = 6;
-let picCenterY = 4;
+let picWidth = 5.4;
+let picCenterY = 4.65;
 
-function buildPicture(img, autoReset = true) {
+// Rich floral color harmony: keeps facial skin warm peach/rose/gold while hair/shadows bloom magenta/violet/blue!
+function stylizeFloralColor(r, g, b, u) {
+  const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+  const maxC = Math.max(r, g, b);
+  const minC = Math.min(r, g, b);
+  const sat = maxC - minC;
+
+  // Warmth indicator: skin & lips are red/warm; neutral background wall is low-sat grayish
+  const warmth = r - b;
+  if (luma > 0.26 && warmth > 0.08) {
+    // Skin / blush / lips -> lush warm peach, rose, coral, golden highlight
+    const boost = Math.min(1, luma * 1.25);
+    return [
+      Math.min(1, r * 1.18 + 0.08 * boost),
+      Math.min(1, g * 0.96 + 0.04 * (1 - Math.abs(r - g))),
+      Math.min(1, b * 0.88 + 0.12 * (sat < 0.22 ? 1 : 0.4))
+    ];
+  } else {
+    // Hair & deep shadows -> rich magenta / rose-plum / royal violet / sapphire blue (just like the reel!)
+    const mix = Math.sin(u * 9.0 + luma * 6.0) * 0.5 + 0.5;
+    const tr = mix > 0.62 ? 0.34 : 0.78;
+    const tg = mix > 0.62 ? 0.36 : 0.20;
+    const tb = mix > 0.62 ? 0.84 : 0.58;
+    const k = Math.max(0.28, luma * 1.55);
+    return [
+      Math.min(1, (r * 0.45 + tr * 0.55) * k),
+      Math.min(1, (g * 0.38 + tg * 0.62) * k),
+      Math.min(1, (b * 0.45 + tb * 0.55) * k)
+    ];
+  }
+}
+
+function buildPicture(img, isDefault = false, autoReset = true) {
   if (petals) {
     scene.remove(petals);
     petals.geometry.dispose();
   }
-  const cols = isMobile ? 130 : 175;
-  const rows = Math.round(cols * (img.height / img.width));
+  const W = 220;
+  const H = Math.round(W * (img.height / img.width));
   const c = document.createElement('canvas');
-  c.width = cols;
-  c.height = rows;
+  c.width = W;
+  c.height = H;
   const x = c.getContext('2d');
-  x.drawImage(img, 0, 0, cols, rows);
-  const px = x.getImageData(0, 0, cols, rows).data;
+  x.drawImage(img, 0, 0, W, H);
+  const px = x.getImageData(0, 0, W, H).data;
 
-  const aspect = img.width / img.height;
-  const PIC_H = 4.9;
+  // For Maddyson's default photo, crop gracefully around her face, hair & floral shoulders so the plain wall disappears!
+  const uMin = isDefault ? 0.17 : 0.0;
+  const uMax = isDefault ? 0.82 : 1.0;
+  const vMin = isDefault ? 0.00 : 0.0;
+  const vMax = isDefault ? 0.99 : 1.0;
+  const cropW = (uMax - uMin) * img.width;
+  const cropH = (vMax - vMin) * img.height;
+  const aspect = cropW / cropH;
+
+  const PIC_H = 5.4;
   const PIC_W = PIC_H * aspect;
   picWidth = PIC_W;
-  picCenterY = 5.15;
+  picCenterY = 4.6;
 
+  const COUNT = isMobile ? 8200 : 12500;
   const p = [], from = [], cl = [], d = [];
-  for (let row = 0; row < rows; row++) {
-    for (let colIdx = 0; colIdx < cols; colIdx++) {
-      const u = (colIdx + 0.5) / cols;
-      const v = (row + 0.5) / rows;
-      const i = (row * cols + colIdx) * 4;
-      const r = px[i] / 255;
-      const gr = px[i + 1] / 255;
-      const b = px[i + 2] / 255;
-      const luma = (r + gr + b) / 3;
-      if (luma < 0.04) continue;
 
-      const jx = (Math.random() - 0.5) * (PIC_W / cols) * 0.22;
-      const jy = (Math.random() - 0.5) * (PIC_H / rows) * 0.22;
-      p.push((u - 0.5) * PIC_W + jx, picCenterY + (0.5 - v) * PIC_H + jy, 0);
-      from.push((Math.random() - 0.5) * HEART_SIZE * 2, 0.3, (Math.random() - 0.5) * HEART_SIZE * 2);
-      cl.push(r, gr, b);
-      // Softly feather only the outermost 5% border so the FULL photo stays intact & crisp
-      const edgeX = Math.min(u, 1 - u);
-      const edgeY = Math.min(v, 1 - v);
-      const edgeFade = Math.min(1, Math.min(edgeX, edgeY) * 20);
-      d.push(0.115 + luma * 0.03, Math.floor(Math.random() * 4), Math.random(), edgeFade);
+  for (let n = 0; n < COUNT; n++) {
+    // Natural organic distribution (NOT rigid square pixel grid!)
+    const u = Math.random();
+    const v = Math.random();
+    const su = uMin + u * (uMax - uMin);
+    const sv = vMin + v * (vMax - vMin);
+    const ix = Math.min(W - 1, Math.floor(su * W));
+    const iy = Math.min(H - 1, Math.floor(sv * H));
+    const i = (iy * W + ix) * 4;
+
+    const r = px[i] / 255;
+    const gr = px[i + 1] / 255;
+    const b = px[i + 2] / 255;
+    const luma = 0.299 * r + 0.587 * gr + 0.114 * b;
+    const warmth = r - b;
+
+    if (isDefault) {
+      // Gently fade away the flat bright beige wall on the far left/right sides while keeping ALL of her face, hair & dress!
+      const isWall = luma > 0.62 && warmth < 0.14 && (u < 0.26 || u > 0.86);
+      const isDarkWall = (u < 0.14 || u > 0.88) && v > 0.15;
+      if (isWall && Math.random() > 0.08) continue;
+      if (isDarkWall && luma < 0.42 && Math.random() > 0.18) continue;
+      // Soft feather ONLY on the outer vertical margins
+      const edgeU = Math.min(u, 1 - u);
+      const edgeBot = 1 - v;
+      if (edgeU < 0.1 && Math.random() > edgeU / 0.1) continue;
+      if (edgeBot < 0.06 && Math.random() > edgeBot / 0.06) continue;
+    } else if (luma < 0.06) {
+      continue;
     }
+
+    const [sr, sg, sb] = stylizeFloralColor(r, gr, b, u);
+    p.push((u - 0.5) * PIC_W, picCenterY + (0.5 - v) * PIC_H, (Math.random() - 0.5) * 0.18);
+    from.push((Math.random() - 0.5) * HEART_SIZE * 2, 0.3, (Math.random() - 0.5) * HEART_SIZE * 2);
+    cl.push(sr, sg, sb);
+    // Varied petal sizes so shadows feel airy and highlights glow like real flower blooms
+    const size = 0.09 + luma * 0.09 + Math.random() * 0.04;
+    d.push(size, Math.floor(Math.random() * 4), Math.random(), Math.random() * 6.283);
   }
 
   const g = new THREE.BufferGeometry();
@@ -511,27 +609,33 @@ function buildPicture(img, autoReset = true) {
       uniform float uTime, uScale, uGo;
       varying vec3 vCol;
       varying vec2 vCell;
-      varying float vFade;
+      varying float vRot;
       void main(){
         float w = smoothstep(aDat.z * 0.45, aDat.z * 0.45 + 0.55, uGo);
-        vec3 P = mix(aFrom + vec3(0., w * 4., 0.), position, w * w);
-        P.z += sin(position.x * 1.05 - uTime * 1.6) * 0.14 * w;
+        vec3 P = mix(aFrom + vec3(0., w * 4.2, 0.), position, w * w);
+        // Gentle living silk-wave ripple just like the reel
+        P.z += sin(position.x * 1.15 - uTime * 1.8) * 0.22 * w;
+        P.y += sin(position.x * 0.7 + uTime * 1.1 + aDat.z * 6.0) * 0.05 * w;
         vec4 mv = modelViewMatrix * vec4(P, 1.);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = min(aDat.x * uScale / -mv.z, 36.);
+        gl_PointSize = min(aDat.x * uScale / -mv.z, 34.);
         vCol = color;
         vCell = vec2(mod(aDat.y, 2.), floor(aDat.y / 2.));
-        vFade = clamp(aDat.w, 0.25, 1.0);
+        vRot = aDat.w + sin(uTime * 0.7 + aDat.z * 10.) * 0.15;
       }`,
     fragmentShader: `
-      uniform sampler2D uTex;
+      uniform sampler2D uPetalTex;
       varying vec3 vCol;
       varying vec2 vCell;
-      varying float vFade;
+      varying float vRot;
       void main(){
-        vec4 t = texture2D(uTex, (vCell + vec2(gl_PointCoord.x, 1. - gl_PointCoord.y)) / 2.);
-        if (t.a < 0.08) discard;
-        gl_FragColor = vec4(vCol * t.rgb * 0.92, t.a * vFade);
+        vec2 q = gl_PointCoord - 0.5;
+        float cs = cos(vRot), sn = sin(vRot);
+        q = vec2(cs * q.x - sn * q.y, sn * q.x + cs * q.y) + 0.5;
+        vec2 uv = (vCell + vec2(q.x, 1. - q.y)) / 2.;
+        vec4 t = texture2D(uPetalTex, uv);
+        if (t.a < 0.06) discard;
+        gl_FragColor = vec4(vCol * t.rgb * 1.05, t.a * 0.92);
       }`,
   }));
   scene.add(petals);
@@ -542,40 +646,38 @@ function buildPicture(img, autoReset = true) {
   }
 }
 
-// Auto-load Maddyson's portrait so the garden transforms into her automatically!
 const defaultImg = new Image();
 defaultImg.crossOrigin = 'anonymous';
-defaultImg.onload = () => buildPicture(defaultImg, false);
+defaultImg.onload = () => buildPicture(defaultImg, true, false);
 defaultImg.src = './maddyson.jpg';
 
 document.getElementById('photo').onchange = (e) => {
   const f = e.target.files[0];
   if (!f) return;
   const img = new Image();
-  img.onload = () => buildPicture(img, true);
+  img.onload = () => buildPicture(img, false, true);
   img.src = URL.createObjectURL(f);
 };
 
-// ---------------------------------------------------------------- camera spiral + responsive framing
+// ---------------------------------------------------------------- UI & modal
 const header = document.getElementById('header');
+const modalBackdrop = document.getElementById('modalBackdrop');
 let start = performance.now();
-
-function viewDistance() {
-  const aspect = innerWidth / innerHeight;
-  const baseZ = Math.max(12.8, (picWidth * 0.78) / Math.max(0.5, aspect));
-  return aspect < 0.75 ? baseZ * 1.15 : baseZ;
-}
 
 document.getElementById('replay').onclick = () => {
   start = performance.now();
   controls.enabled = false;
   header.classList.remove('show');
 };
-
-const modalBackdrop = document.getElementById('modalBackdrop');
 document.getElementById('noteBtn').onclick = () => modalBackdrop.classList.add('open');
 document.getElementById('closeNote').onclick = () => modalBackdrop.classList.remove('open');
 modalBackdrop.onclick = (e) => { if (e.target === modalBackdrop) modalBackdrop.classList.remove('open'); };
+
+function viewDistance() {
+  const aspect = innerWidth / innerHeight;
+  const baseZ = aspect < 0.8 ? 11.4 : 11.2;
+  return baseZ;
+}
 
 function cameraAt(t) {
   const k = Math.min(t / SPIRAL_TIME, 1);
@@ -608,13 +710,13 @@ renderer.setAnimationLoop(() => {
     cameraAt(SPIRAL_TIME);
     const k = (t - SPIRAL_TIME) / 3.2;
     const e = k * k * (3 - 2 * k);
-    camera.position.lerp(new THREE.Vector3(0, picCenterY + 0.1, vz), e);
-    camera.lookAt(0, 0.4 + (picCenterY - 0.4) * e, 0);
+    camera.position.lerp(new THREE.Vector3(0, picCenterY - 0.1, vz), e);
+    camera.lookAt(0, 0.4 + (picCenterY - 0.5) * e, 0);
     if (k > 0.5) header.classList.add('show');
   } else if (!controls.enabled) {
     if (petals) {
-      camera.position.set(0, picCenterY + 0.1, vz);
-      controls.target.set(0, picCenterY, 0);
+      camera.position.set(0, picCenterY - 0.1, vz);
+      controls.target.set(0, picCenterY - 0.1, 0);
     } else {
       controls.target.set(0, 0.4, 0);
     }
@@ -627,9 +729,10 @@ renderer.setAnimationLoop(() => {
   for (const b of bf) {
     const u = b.userData;
     const a = u.a + T * u.sp;
-    b.position.set(Math.cos(a) * u.r, u.h + Math.sin(T * 1.3 + u.a) * 0.2, Math.sin(a) * u.r);
-    const flap = 0.35 + 0.65 * Math.abs(Math.sin(T * u.f));
-    b.scale.set(0.35 * flap, 0.3, 1);
+    const yBob = u.high ? Math.sin(T * 1.0 + u.a * 2.0) * 0.45 : Math.sin(T * 1.3 + u.a) * 0.2;
+    b.position.set(Math.cos(a) * u.r, u.h + yBob, Math.sin(a) * u.r);
+    const flap = 0.3 + 0.7 * Math.abs(Math.sin(T * u.f));
+    b.scale.set(u.sz * flap, u.sz * 0.85, 1);
   }
 
   controls.update();
