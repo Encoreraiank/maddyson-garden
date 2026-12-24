@@ -246,7 +246,7 @@ controls.maxDistance = 28.0;
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.48, 0.45, 0.68));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.30, 0.38, 0.86));
 composer.addPass(new OutputPass());
 
 // ground + dense twinkling starfield + glowing moon
@@ -274,9 +274,9 @@ scene.add(ground);
   mg.addColorStop(1, 'rgba(180, 170, 255, 0)');
   mx.fillStyle = mg;
   mx.fillRect(0, 0, 256, 256);
-  const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(moonCanvas), transparent: true, fog: false }));
-  moon.position.set(28, 30, -86);
-  moon.scale.setScalar(26);
+  const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(moonCanvas), transparent: true, fog: false, opacity: 0.9 }));
+  moon.position.set(36, 33, -86);
+  moon.scale.setScalar(20);
   scene.add(moon);
 }
 
@@ -490,36 +490,40 @@ let petals = null;
 let picWidth = 5.4;
 let picCenterY = 4.65;
 
-// Rich floral color harmony: keeps facial skin warm peach/rose/gold while hair/shadows bloom magenta/violet/blue!
+// High-contrast painterly floral color harmony: rich rose/peach/crimson face without blowing out!
 function stylizeFloralColor(r, g, b, u) {
   const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-  const maxC = Math.max(r, g, b);
-  const minC = Math.min(r, g, b);
-  const sat = maxC - minC;
-
-  // Warmth indicator: skin & lips are red/warm; neutral background wall is low-sat grayish
   const warmth = r - b;
-  if (luma > 0.26 && warmth > 0.08) {
-    // Skin / blush / lips -> lush warm peach, rose, coral, golden highlight
-    const boost = Math.min(1, luma * 1.25);
+  const redness = r - g;
+
+  // Deep dark features (eyes, eyeliner, lashes, hair shadows) stay dark & crisp!
+  if (luma < 0.16) {
+    return [r * 0.65 + 0.08, g * 0.5 + 0.03, b * 0.7 + 0.12];
+  }
+  // Vivid crimson-rose lips
+  if (redness > 0.24 && warmth > 0.24 && luma > 0.2 && luma < 0.68) {
+    return [Math.min(0.95, r * 1.05), g * 0.58, Math.min(0.75, b * 0.85 + 0.12)];
+  }
+  // Warm skin tones — rich peach/coral/gold with preserved shadow contrast (NO white blowout!)
+  if (luma > 0.24 && warmth > 0.09) {
+    const shade = Math.pow(luma, 1.32); // deeper midtones so nose, cheeks & contour POP!
     return [
-      Math.min(1, r * 1.18 + 0.08 * boost),
-      Math.min(1, g * 0.96 + 0.04 * (1 - Math.abs(r - g))),
-      Math.min(1, b * 0.88 + 0.12 * (sat < 0.22 ? 1 : 0.4))
-    ];
-  } else {
-    // Hair & deep shadows -> rich magenta / rose-plum / royal violet / sapphire blue (just like the reel!)
-    const mix = Math.sin(u * 9.0 + luma * 6.0) * 0.5 + 0.5;
-    const tr = mix > 0.62 ? 0.34 : 0.78;
-    const tg = mix > 0.62 ? 0.36 : 0.20;
-    const tb = mix > 0.62 ? 0.84 : 0.58;
-    const k = Math.max(0.28, luma * 1.55);
-    return [
-      Math.min(1, (r * 0.45 + tr * 0.55) * k),
-      Math.min(1, (g * 0.38 + tg * 0.62) * k),
-      Math.min(1, (b * 0.45 + tb * 0.55) * k)
+      Math.min(0.86, r * shade * 1.28),
+      Math.min(0.68, g * shade * 1.06),
+      Math.min(0.58, b * shade * 0.94)
     ];
   }
+  // Hair & cool tones -> rich magenta / plum / royal violet-blue (reel aesthetic!)
+  const mix = Math.sin(u * 10.0 + luma * 5.0) * 0.5 + 0.5;
+  const tr = mix > 0.6 ? 0.30 : 0.74;
+  const tg = mix > 0.6 ? 0.32 : 0.14;
+  const tb = mix > 0.6 ? 0.80 : 0.52;
+  const k = Math.max(0.22, Math.pow(luma, 1.15) * 1.25);
+  return [
+    Math.min(0.82, (r * 0.4 + tr * 0.6) * k),
+    Math.min(0.72, (g * 0.3 + tg * 0.7) * k),
+    Math.min(0.86, (b * 0.4 + tb * 0.6) * k)
+  ];
 }
 
 function buildPicture(img, isDefault = false, autoReset = true) {
@@ -527,7 +531,7 @@ function buildPicture(img, isDefault = false, autoReset = true) {
     scene.remove(petals);
     petals.geometry.dispose();
   }
-  const W = 220;
+  const W = 240;
   const H = Math.round(W * (img.height / img.width));
   const c = document.createElement('canvas');
   c.width = W;
@@ -536,25 +540,24 @@ function buildPicture(img, isDefault = false, autoReset = true) {
   x.drawImage(img, 0, 0, W, H);
   const px = x.getImageData(0, 0, W, H).data;
 
-  // For Maddyson's default photo, crop gracefully around her face, hair & floral shoulders so the plain wall disappears!
-  const uMin = isDefault ? 0.17 : 0.0;
-  const uMax = isDefault ? 0.82 : 1.0;
+  // Tightly frame her gorgeous face, eyes & flowing hair (removing side walls cleanly)
+  const uMin = isDefault ? 0.21 : 0.0;
+  const uMax = isDefault ? 0.78 : 1.0;
   const vMin = isDefault ? 0.00 : 0.0;
   const vMax = isDefault ? 0.99 : 1.0;
   const cropW = (uMax - uMin) * img.width;
   const cropH = (vMax - vMin) * img.height;
   const aspect = cropW / cropH;
 
-  const PIC_H = 5.4;
+  const PIC_H = 4.65;
   const PIC_W = PIC_H * aspect;
   picWidth = PIC_W;
-  picCenterY = 4.6;
+  picCenterY = 4.7;
 
-  const COUNT = isMobile ? 8200 : 12500;
+  const COUNT = isMobile ? 11500 : 18500;
   const p = [], from = [], cl = [], d = [];
 
   for (let n = 0; n < COUNT; n++) {
-    // Natural organic distribution (NOT rigid square pixel grid!)
     const u = Math.random();
     const v = Math.random();
     const su = uMin + u * (uMax - uMin);
@@ -570,26 +573,26 @@ function buildPicture(img, isDefault = false, autoReset = true) {
     const warmth = r - b;
 
     if (isDefault) {
-      // Gently fade away the flat bright beige wall on the far left/right sides while keeping ALL of her face, hair & dress!
-      const isWall = luma > 0.62 && warmth < 0.14 && (u < 0.26 || u > 0.86);
-      const isDarkWall = (u < 0.14 || u > 0.88) && v > 0.15;
-      if (isWall && Math.random() > 0.08) continue;
-      if (isDarkWall && luma < 0.42 && Math.random() > 0.18) continue;
-      // Soft feather ONLY on the outer vertical margins
-      const edgeU = Math.min(u, 1 - u);
-      const edgeBot = 1 - v;
-      if (edgeU < 0.1 && Math.random() > edgeU / 0.1) continue;
-      if (edgeBot < 0.06 && Math.random() > edgeBot / 0.06) continue;
-    } else if (luma < 0.06) {
+      // Remove flat bright/neutral beige wall pixels on the far edges cleanly
+      const edgeLeft = u < 0.24 && luma > 0.55 && warmth < 0.14;
+      const edgeRight = u > 0.76 && luma > 0.55 && warmth < 0.14;
+      if (edgeLeft || edgeRight) continue;
+      // Soft feather around outer 12% left/right and bottom 8% + gentle top fade
+      const fu = Math.min(u, 1 - u) / 0.12;
+      const fbot = (1 - v) / 0.08;
+      const ftop = v / 0.06;
+      const alphaProb = Math.min(1, fu, fbot, ftop);
+      if (Math.random() > alphaProb) continue;
+    } else if (luma < 0.05) {
       continue;
     }
 
     const [sr, sg, sb] = stylizeFloralColor(r, gr, b, u);
-    p.push((u - 0.5) * PIC_W, picCenterY + (0.5 - v) * PIC_H, (Math.random() - 0.5) * 0.18);
+    p.push((u - 0.5) * PIC_W, picCenterY + (0.5 - v) * PIC_H, (Math.random() - 0.5) * 0.12);
     from.push((Math.random() - 0.5) * HEART_SIZE * 2, 0.3, (Math.random() - 0.5) * HEART_SIZE * 2);
     cl.push(sr, sg, sb);
-    // Varied petal sizes so shadows feel airy and highlights glow like real flower blooms
-    const size = 0.09 + luma * 0.09 + Math.random() * 0.04;
+    // Tiny, crisp, sharp petals so her eyes, winged liner, nose & lips stay unmistakably clear!
+    const size = 0.048 + (1 - luma) * 0.01 + Math.random() * 0.022;
     d.push(size, Math.floor(Math.random() * 4), Math.random(), Math.random() * 6.283);
   }
 
@@ -612,16 +615,15 @@ function buildPicture(img, isDefault = false, autoReset = true) {
       varying float vRot;
       void main(){
         float w = smoothstep(aDat.z * 0.45, aDat.z * 0.45 + 0.55, uGo);
-        vec3 P = mix(aFrom + vec3(0., w * 4.2, 0.), position, w * w);
-        // Gentle living silk-wave ripple just like the reel
-        P.z += sin(position.x * 1.15 - uTime * 1.8) * 0.22 * w;
-        P.y += sin(position.x * 0.7 + uTime * 1.1 + aDat.z * 6.0) * 0.05 * w;
+        vec3 P = mix(aFrom + vec3(0., w * 4.0, 0.), position, w * w);
+        P.z += sin(position.x * 1.15 - uTime * 1.6) * 0.16 * w;
+        P.y += sin(position.x * 0.7 + uTime * 1.0 + aDat.z * 6.0) * 0.04 * w;
         vec4 mv = modelViewMatrix * vec4(P, 1.);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = min(aDat.x * uScale / -mv.z, 34.);
+        gl_PointSize = min(aDat.x * uScale / -mv.z, 19.);
         vCol = color;
         vCell = vec2(mod(aDat.y, 2.), floor(aDat.y / 2.));
-        vRot = aDat.w + sin(uTime * 0.7 + aDat.z * 10.) * 0.15;
+        vRot = aDat.w + sin(uTime * 0.7 + aDat.z * 10.) * 0.12;
       }`,
     fragmentShader: `
       uniform sampler2D uPetalTex;
@@ -634,8 +636,8 @@ function buildPicture(img, isDefault = false, autoReset = true) {
         q = vec2(cs * q.x - sn * q.y, sn * q.x + cs * q.y) + 0.5;
         vec2 uv = (vCell + vec2(q.x, 1. - q.y)) / 2.;
         vec4 t = texture2D(uPetalTex, uv);
-        if (t.a < 0.06) discard;
-        gl_FragColor = vec4(vCol * t.rgb * 1.05, t.a * 0.92);
+        if (t.a < 0.08) discard;
+        gl_FragColor = vec4(vCol * t.rgb * 0.86, t.a * 0.94);
       }`,
   }));
   scene.add(petals);
@@ -675,8 +677,7 @@ modalBackdrop.onclick = (e) => { if (e.target === modalBackdrop) modalBackdrop.c
 
 function viewDistance() {
   const aspect = innerWidth / innerHeight;
-  const baseZ = aspect < 0.8 ? 11.4 : 11.2;
-  return baseZ;
+  return aspect < 0.8 ? 13.0 : 12.2;
 }
 
 function cameraAt(t) {
